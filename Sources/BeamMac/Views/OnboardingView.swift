@@ -34,9 +34,9 @@ struct OnboardingView: View {
     HStack(spacing: Theme.s4) {
       CrashMarker(size: 56)
       VStack(alignment: .leading, spacing: Theme.s1) {
-        Text("BeamMac einrichten")
+        Text("Set Up BeamMacX")
           .font(.title2.weight(.semibold))
-        Text("Danach meldest du dich nur noch bei Steam an.")
+        Text("After that, you just sign in to Steam.")
           .foregroundStyle(.secondary)
       }
     }
@@ -45,9 +45,9 @@ struct OnboardingView: View {
   private var footer: some View {
     HStack {
       Spacer()
-      Button("Später") { model.onboardingSkipped = true }
+      Button("Later") { model.onboardingSkipped = true }
         .buttonStyle(.link)
-        .help("Zur App wechseln. Das Einrichten geht jederzeit unter Wartung weiter.")
+        .help("Switch to the app. You can continue setup anytime under Maintenance.")
     }
   }
 }
@@ -111,10 +111,10 @@ private struct StepRow: View {
 
   private var title: String {
     switch step {
-    case .mac: "Dieser Mac"
-    case .install: "Wine, DXMT und Steam installieren"
-    case .login: "Bei Steam anmelden"
-    case .game: "BeamNG.drive installieren"
+    case .mac: "This Mac"
+    case .install: "Install Wine, DXMT, and Steam"
+    case .login: "Sign in to Steam"
+    case .game: "Install BeamNG.drive"
     }
   }
 
@@ -122,16 +122,16 @@ private struct StepRow: View {
     switch step {
     case .mac:
       let space = model.freeSpace.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
-      let rosetta = model.rosettaInstalled ? "Rosetta ist installiert." : "Rosetta fehlt. Wine braucht es für Steam und das Spiel."
+      let rosetta = model.rosettaInstalled ? "Rosetta is installed." : "Rosetta is missing. Wine needs it for Steam and the game."
       guard let space else { return rosetta }
       let enough = (model.freeSpace ?? 0) >= AppModel.requiredSpace
-      return rosetta + " \(space) frei" + (enough ? "." : ", BeamNG braucht rund 70 GB.")
+      return rosetta + " \(space) free" + (enough ? "." : ", BeamNG needs about 70 GB.")
     case .install:
-      return "Lädt rund 265 MB: Wine 10 von Sikarugir, DXMT, Apples D3DMetal aus dem Game Porting Toolkit und Steam für Windows. Nichts davon landet in /Programme."
+      return "Downloads about 265 MB: Wine 10 from Sikarugir, DXMT, Apple's D3DMetal from the Game Porting Toolkit, and Steam for Windows. Nothing is placed in /Applications."
     case .login:
-      return "Steam öffnet sich. Nach der Anmeldung geht es hier von selbst weiter."
+      return "Steam will open. Once you sign in, setup continues automatically."
     case .game:
-      return "Rund 55 GB. Steam fragt einmal nach dem Speicherort, der Vorschlag passt."
+      return "About 55 GB. Steam will ask for an install location once—the default is fine."
     }
   }
 
@@ -142,7 +142,7 @@ private struct StepRow: View {
       if let progress = model.runner.progress {
         VStack(alignment: .leading, spacing: 2) {
           ProgressView(value: progress.fraction)
-          Text("\(progress.step) von \(progress.total): \(progress.title)")
+          Text("\(progress.step) of \(progress.total): \(progress.title)")
             .font(.caption)
             .foregroundStyle(.secondary)
         }
@@ -153,8 +153,8 @@ private struct StepRow: View {
         VStack(alignment: .leading, spacing: 2) {
           ProgressView(value: transfer.fraction)
           Text(transfer.isDownloading
-            ? "\(ByteCountFormatter.string(fromByteCount: transfer.downloaded, countStyle: .file)) von \(ByteCountFormatter.string(fromByteCount: transfer.toDownload, countStyle: .file))"
-            : "Wird installiert")
+            ? "\(ByteCountFormatter.string(fromByteCount: transfer.downloaded, countStyle: .file)) of \(ByteCountFormatter.string(fromByteCount: transfer.toDownload, countStyle: .file))"
+            : "Installing")
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
         }
@@ -170,18 +170,18 @@ private struct StepRow: View {
     let busy = model.runner.isBusy
     switch step {
     case .mac:
-      Button("Rosetta installieren") { Task { await model.installRosetta() } }
+      Button("Install Rosetta") { Task { await model.installRosetta() } }
     case .install:
-      Button("Installieren") { Task { await model.runSetup() } }
+      Button("Install") { Task { await model.runSetup() } }
         .buttonStyle(.borderedProminent)
         .keyboardShortcut(.defaultAction)
         .disabled(busy)
     case .login:
-      Button(model.steamRunning ? "Steam zeigen" : "Steam öffnen") { Task { await model.openSteam() } }
+      Button(model.steamRunning ? "Show Steam" : "Open Steam") { Task { await model.openSteam() } }
         .disabled(busy)
     case .game:
       if model.transfer == nil {
-        Button("Installieren") { Task { await model.installGame() } }
+        Button("Install") { Task { await model.installGame() } }
           .buttonStyle(.borderedProminent)
           .disabled(busy)
       }

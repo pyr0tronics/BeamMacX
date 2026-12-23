@@ -24,9 +24,10 @@ WINE_URL="https://github.com/Sikarugir-App/Engines/releases/download/v1.0/WS12Wi
 WINE_SHA="2a6bcf2a3bf13cddf825599b6bc1e3659cbf71e1282c6d77141a92f6ac8d4c68"
 # The wrapper template carries the dylibs the engine links against, plus
 # DXMT and D3DMetal builds that match this engine.
-TEMPLATE_VERSION="1.0.24"
-TEMPLATE_URL="https://github.com/Sikarugir-App/Wrapper/releases/download/v1.0/Template-$TEMPLATE_VERSION.tar.xz"
-TEMPLATE_SHA="4b5f89eeb9ef139936bdfad33d9b420b05ea4597cb7d63376674f7a8e171321c"
+TEMPLATE_VERSION="1.0.30"
+TEMPLATE_URL="https://github.com/Sikarugir-App/Template/releases/download/v1.0/Template-$TEMPLATE_VERSION.tar.xz"
+TEMPLATE_SHA=""
+
 # DXMT from its main branch: the build inside the template crashes BeamNG 0.40
 # while a level loads (a command helper used its device before it was set).
 # On top of it the fork's dxgi.maxFrameLatency, which overrides how many frames
@@ -51,16 +52,20 @@ PACK="${BEAMNG_PACK:-1}"
 # to an app in the games category. DXMT replaces the builtin d3d11/dxgi of the
 # main engine, so the other two backends run from APFS clones with their own DLLs.
 
-engine_dir() {
-  case "$1" in
-    d3dmetal) echo "$ENGINES/BeamNG D3DMetal.app/Contents" ;;
-    wined3d) echo "$ENGINES/BeamNG WineD3D.app/Contents" ;;
-    *) echo "$ENGINES/BeamNG.app/Contents" ;;
-  esac
-}
+# Engine selection: defaults to wine-rosetta, or auto-switches to wine-arm64
+# on macOS 28+ when general-purpose Rosetta 2 is unavailable.
+if [[ -z "${BEAMMAC_ENGINE:-}" ]]; then
+  MACOS_MAJOR="$(sw_vers -productVersion | cut -d. -f1)"
+  if (( MACOS_MAJOR >= 28 )) && [[ ! -f /Library/Apple/usr/libexec/oah/libRosettaRuntime ]]; then
+    BEAMMAC_ENGINE="wine-arm64"
+  else
+    BEAMMAC_ENGINE="wine-rosetta"
+  fi
+fi
 
-wine_bin() { echo "$(engine_dir "$1")/MacOS/wine"; }
-wineserver_bin() { echo "$(engine_dir "$1")/MacOS/wineserver"; }
+# shellcheck source=/dev/null
+source "$ROOT/lib/engines/${BEAMMAC_ENGINE}.sh"
+
 steam_dir() { echo "$PREFIX/drive_c/Program Files (x86)/Steam"; }
 steam_exe() { echo "$(steam_dir)/steam.exe"; }
 
@@ -205,6 +210,10 @@ wine_env() {
   [[ -f "$DATA/dxmt.conf" ]] && conf="$DATA/dxmt.conf"
   export DXMT_CONFIG_FILE="Z:${conf//\//\\}"
   export DXMT_SHADER_CACHE_PATH="$DATA/shader-cache/"
+  export DXMT_SHADER_CACHE_PATH="$DATA/shader-cache/"
+  export MTL_SHADER_CACHE_DIR="$DATA/shader-cache/metal"
+  mkdir -p "$DATA/shader-cache/metal"
+
   # metalfx: the game renders at the screen size in points and DXMT's MetalFX
   #   scales the whole frame, UI included, to the panel.
   # game: the game renders at the panel's pixels and its own temporal upscaler
@@ -251,5 +260,5 @@ set_game_retina() {
 run_wine() {
   local backend="$1"; shift
   wine_env "$backend"
-  "$(wine_bin "$backend")" "$@"
+  engine_exec_wine "$backend" "$@"
 }

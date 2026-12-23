@@ -13,22 +13,22 @@ struct ModsView: View {
     Group {
       if library.folder == nil {
         ContentUnavailableView {
-          Label("Noch kein Mod-Ordner", systemImage: "shippingbox")
+          Label("No Mods Folder Yet", systemImage: "shippingbox")
         } description: {
-          Text("BeamNG legt ihn beim ersten Start an. Danach erscheinen hier alle Mods als ZIP-Dateien.")
+          Text("BeamNG creates it on first launch. After that, all mods will appear here as ZIP files.")
         }
       } else if library.mods.isEmpty {
         ContentUnavailableView {
-          Label("Keine Mods", systemImage: "shippingbox")
+          Label("No Mods", systemImage: "shippingbox")
         } description: {
-          Text("ZIP-Dateien hierher ziehen oder über „Mod hinzufügen“ auswählen.")
+          Text("Drag ZIP files here or select them using \"Add Mod\".")
         }
       } else {
         List(library.mods, selection: $selection) { mod in
           ModRow(mod: mod)
             .contextMenu {
-              Button("Im Finder zeigen") { model.reveal(mod.url) }
-              Button("In den Papierkorb", role: .destructive) { trash(ids: [mod.id]) }
+              Button("Show in Finder") { model.reveal(mod.url) }
+              Button("Move to Trash", role: .destructive) { trash(ids: [mod.id]) }
             }
         }
         .onDeleteCommand { trash(ids: selection) }
@@ -54,17 +54,17 @@ struct ModsView: View {
         Button {
           importing = true
         } label: {
-          Label("Mod hinzufügen", systemImage: "plus")
+          Label("Add Mod", systemImage: "plus")
         }
-        .help("ZIP-Datei in den Mod-Ordner kopieren")
+        .help("Copy ZIP file into the mods folder")
         .disabled(library.folder == nil)
 
         Button {
           if let folder = library.folder { model.reveal(folder) }
         } label: {
-          Label("Ordner öffnen", systemImage: "folder")
+          Label("Open Folder", systemImage: "folder")
         }
-        .help("Mod-Ordner im Finder zeigen")
+        .help("Show mods folder in Finder")
         .disabled(library.folder == nil)
       }
     }
@@ -88,7 +88,7 @@ struct ModsView: View {
             .lineLimit(1)
         } else {
           let total = library.mods.reduce(Int64(0)) { $0 + $1.size }
-          Text("\(library.mods.count) Mods · \(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))")
+          Text("\(library.mods.count) \(library.mods.count == 1 ? "Mod" : "Mods") · \(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))")
             .monospacedDigit()
             .foregroundStyle(.secondary)
         }

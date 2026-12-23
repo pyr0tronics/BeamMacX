@@ -3,16 +3,16 @@
 import PackageDescription
 
 let package = Package(
-  name: "BeamMac",
+  name: "BeamMacX",
   platforms: [
     .macOS(.v14)
   ],
   products: [
-    .executable(name: "BeamMac", targets: ["BeamMac"])
+    .executable(name: "BeamMacX", targets: ["BeamMacX"])
   ],
   targets: [
     .executableTarget(
-      name: "BeamMac",
+      name: "BeamMacX",
       path: "Sources/BeamMac"
     )
   ]

@@ -14,8 +14,8 @@ struct DriveView: View {
         Section {
           Label {
             VStack(alignment: .leading, spacing: 2) {
-              Text("Stromsparmodus ist an")
-              Text("macOS drosselt CPU und GPU. Unter Systemeinstellungen > Batterie auf „Automatisch“ oder „Hohe Leistung“ stellen.")
+              Text("Low Power Mode is On")
+              Text("macOS is throttling CPU and GPU. Set Energy Mode to \"Automatic\" or \"High Power\" in System Settings > Battery.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
@@ -28,17 +28,17 @@ struct DriveView: View {
 
       Section {
         Toggle(isOn: $settings.gamePack) {
-          Text("BeamMac Game Pack")
+          Text("BeamMacX Game Pack")
           Text(settings.gamePack
-            ? "Niedrige Latenz, MetalFX, Bildtakt über Metal, MSync und kein Steam-Overlay."
-            : "Aus: BeamNG startet so, wie Wine es ohne Anpassungen tun würde. Gut zum Vergleichen.")
+            ? "Low latency, MetalFX, Metal frame pacing, MSync, and no Steam Overlay."
+            : "Off: BeamNG launches as plain Wine without tweaks. Good for comparing.")
         }
         .toggleStyle(.switch)
       }
 
       Section {
         VStack(alignment: .leading, spacing: Theme.s2) {
-          Picker("Profil", selection: profile) {
+          Picker("Profile", selection: profile) {
             ForEach(Profile.allCases) { Text($0.title).tag($0) }
           }
           .pickerStyle(.segmented)
@@ -48,25 +48,25 @@ struct DriveView: View {
             .foregroundStyle(.secondary)
         }
       } header: {
-        Text("Profil")
+        Text("Profile")
       }
 
       Section {
         Toggle(isOn: $settings.metalHUD) {
-          Text("Metal-HUD")
-          Text("Zeigt FPS, Frame-Zeit und GPU-Speicher oben rechts im Spiel.")
+          Text("Metal HUD")
+          Text("Shows FPS, frame time, and GPU memory in the top right while playing.")
         }
         .toggleStyle(.switch)
       } header: {
-        Text("Anzeige")
+        Text("Display")
       } footer: {
-        Text("Änderungen gelten beim nächsten Start. Für das Metal-HUD startet BeamMac dabei Steam neu.")
+        Text("Changes apply on the next launch. Toggling the Metal HUD restarts Steam.")
           .font(.caption)
           .foregroundStyle(.secondary)
       }
     }
     .formStyle(.grouped)
-    .navigationTitle("Fahren")
+    .navigationTitle("Drive")
   }
 
   private var profile: Binding<Profile> {
@@ -103,10 +103,10 @@ private struct HeroRow: View {
       }
     }
     .padding(.vertical, Theme.s2)
-    .confirmationDialog("Steam installiert gerade ein BeamNG-Update", isPresented: $confirmStop) {
-      Button("Trotzdem beenden", role: .destructive) { Task { await model.stopAll() } }
+    .confirmationDialog("Steam is currently installing a BeamNG update", isPresented: $confirmStop) {
+      Button("Quit Anyway", role: .destructive) { Task { await model.stopAll() } }
     } message: {
-      Text("Beim nächsten Start macht Steam dort weiter, wo es aufgehört hat.")
+      Text("Steam will pick up where it left off next time you launch.")
     }
   }
 
@@ -115,25 +115,25 @@ private struct HeroRow: View {
     let busy = model.runner.isBusy
     HStack(spacing: Theme.s2) {
       if model.steamRunning {
-        Button("Beenden") {
+        Button("Quit") {
           if model.transfer != nil { confirmStop = true } else { Task { await model.stopAll() } }
         }
         .disabled(busy)
         Button("Steam") { Task { await model.openSteam() } }
           .disabled(busy)
-          .help("Steam-Fenster zeigen")
+          .help("Show Steam window")
       } else if model.isSetUp {
         Button("Steam") { Task { await model.openSteam() } }
           .disabled(busy)
       }
 
       if !model.isSetUp {
-        Button("Einrichten") { Task { await model.runSetup() } }
+        Button("Set Up") { Task { await model.runSetup() } }
           .buttonStyle(DriveButtonStyle())
           .disabled(busy)
       } else if !model.gameInstalled {
         if !model.steamRunning {
-          Button("In Steam installieren") { Task { await model.openSteam() } }
+          Button("Install in Steam") { Task { await model.openSteam() } }
             .buttonStyle(DriveButtonStyle())
             .disabled(busy)
         }
@@ -142,8 +142,8 @@ private struct HeroRow: View {
       {
         Button("BeamMP") { Task { await model.driveOnline() } }
           .disabled(busy)
-          .help("Mit dem BeamMP-Launcher starten, für Multiplayer-Server")
-        Button("Fahren") { Task { await model.drive() } }
+          .help("Launch with BeamMP Launcher for multiplayer servers")
+        Button("Drive") { Task { await model.drive() } }
           .buttonStyle(DriveButtonStyle())
           .disabled(busy)
       }
@@ -165,31 +165,31 @@ private struct StatusLabel: View {
 
   private var state: (String, String, Color) {
     if model.gameRunning {
-      return (model.beammpRunning ? "BeamNG läuft mit BeamMP" : "BeamNG läuft", "play.circle.fill", .green)
+      return (model.beammpRunning ? "BeamNG running with BeamMP" : "BeamNG running", "play.circle.fill", .green)
     }
-    if !model.isSetUp { return ("Noch nicht eingerichtet", "exclamationmark.triangle.fill", .orange) }
+    if !model.isSetUp { return ("Not set up yet", "exclamationmark.triangle.fill", .orange) }
     if let transfer = model.transfer { return (Self.describe(transfer), "arrow.down.circle.fill", .secondary) }
     if !model.gameInstalled {
       return model.steamRunning
-        ? ("Steam läuft. BeamNG dort installieren.", "arrow.down.circle.fill", .secondary)
-        : ("BeamNG ist noch nicht installiert", "arrow.down.circle", .secondary)
+        ? ("Steam is running. Install BeamNG there.", "arrow.down.circle.fill", .secondary)
+        : ("BeamNG is not installed yet", "arrow.down.circle", .secondary)
     }
-    if model.launcherRunning { return ("Im Launcher auf Launch klicken", "hand.tap.fill", .orange) }
-    if model.steamBootstrapping { return ("Steam sucht nach Updates", "arrow.triangle.2.circlepath", .secondary) }
+    if model.launcherRunning { return ("Click Launch in the launcher", "hand.tap.fill", .orange) }
+    if model.steamBootstrapping { return ("Steam is checking for updates", "arrow.triangle.2.circlepath", .secondary) }
     if let title = model.runner.runningTitle { return (model.runner.status ?? title, "hourglass", .secondary) }
-    if model.launchStarted != nil { return ("Steam bereitet BeamNG vor", "hourglass", .secondary) }
-    if model.steamRunning { return ("Steam läuft", "circle.fill", .secondary) }
-    return ("Bereit", "checkmark.circle.fill", .green)
+    if model.launchStarted != nil { return ("Steam is preparing BeamNG", "hourglass", .secondary) }
+    if model.steamRunning { return ("Steam is running", "circle.fill", .secondary) }
+    return ("Ready", "checkmark.circle.fill", .green)
   }
 
   private static func describe(_ transfer: GameTransfer) -> String {
-    let verb = transfer.paused ? "Update pausiert" : "BeamNG-Update"
+    let verb = transfer.paused ? "Update paused" : "BeamNG update"
     if transfer.isDownloading {
       let done = ByteCountFormatter.string(fromByteCount: transfer.downloaded, countStyle: .file)
       let total = ByteCountFormatter.string(fromByteCount: transfer.toDownload, countStyle: .file)
-      return "\(verb): \(done) von \(total) geladen"
+      return "\(verb): \(done) of \(total) downloaded"
     }
-    return "\(verb): wird installiert, \(Int((transfer.fraction * 100).rounded())) %"
+    return "\(verb): installing, \(Int((transfer.fraction * 100).rounded()))%"
   }
 }
 

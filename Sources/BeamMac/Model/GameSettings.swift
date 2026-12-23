@@ -12,19 +12,19 @@ enum Profile: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .smooth: "Flüssig"
-    case .balanced: "Ausgewogen"
-    case .pretty: "Schön"
-    case .custom: "Eigene"
+    case .smooth: "Smooth"
+    case .balanced: "Balanced"
+    case .pretty: "Pretty"
+    case .custom: "Custom"
     }
   }
 
   var caption: String {
     switch self {
-    case .smooth: "60 fps, niedrige Details, keine Spiegel und Effekte, kein Verkehr."
-    case .balanced: "Gleichmäßige 40 fps, normale Details, wenig Verkehr. Rückspiegel aus, weil sie die CPU am meisten kosten."
-    case .pretty: "60 fps, hohe Details, alle Effekte, etwas Verkehr."
-    case .custom: "Eigene Werte von der Seite Spiel."
+    case .smooth: "60 fps, low details, no mirrors or effects, no traffic."
+    case .balanced: "Steady 40 fps, normal details, light traffic. Mirrors off since they hit the CPU hardest."
+    case .pretty: "60 fps, high details, all effects, moderate traffic."
+    case .custom: "Custom values from the Game tab."
     }
   }
 }
@@ -42,10 +42,10 @@ enum QualityLevel: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .lowest: "Sehr niedrig"
-    case .low: "Niedrig"
+    case .lowest: "Lowest"
+    case .low: "Low"
     case .normal: "Normal"
-    case .high: "Hoch"
+    case .high: "High"
     case .ultra: "Ultra"
     }
   }
@@ -60,14 +60,14 @@ enum DisplayMode: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .borderless: "Randlos"
-    case .fullscreen: "Vollbild"
-    case .window: "Fenster"
+    case .borderless: "Borderless"
+    case .fullscreen: "Fullscreen"
+    case .window: "Window"
     }
   }
 }
 
-/// Settings BeamMac owns inside BeamNG. They are written into the game's
+/// Settings BeamMacX owns inside BeamNG. They are written into the game's
 /// settings.json right before each launch, because the game rewrites that file
 /// when it quits.
 @MainActor

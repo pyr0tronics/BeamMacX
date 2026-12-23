@@ -13,7 +13,7 @@ struct GameView: View {
         Picker(selection: $launch.upscaler) {
           ForEach(Upscaler.choices) { Text($0.title).tag($0) }
         } label: {
-          Text("Hochskalierung")
+          Text("Upscaling")
           Text(launch.upscaler.caption)
         }
         .disabled(!launch.gamePack)
@@ -28,23 +28,23 @@ struct GameView: View {
                 .frame(width: 52, alignment: .trailing)
             }
           } label: {
-            Text("Auflösung der 3D-Welt")
+            Text("3D World Resolution")
             Text(worldCaption(size, scale: game.renderScale))
           }
         }
 
         Picker(selection: frameLimit) {
           ForEach(LaunchSettings.frameLimits, id: \.self) { limit in
-            Text(limit == 0 ? "Aus" : "\(limit) fps").tag(limit)
+            Text(limit == 0 ? "Off" : "\(limit) fps").tag(limit)
           }
         } label: {
-          Text("Bildraten-Limit")
-          Text("Wähle ein Limit, das das Spiel immer hält. 40 fps laufen auf 120 Hz gleichmäßiger als schwankende 50.")
+          Text("Frame Rate Limit")
+          Text("Pick a limit the game can hold consistently. 40 fps feels smoother on 120 Hz than fluctuating 50.")
         }
 
         Toggle(isOn: $launch.lowLatency) {
-          Text("Niedrige Latenz")
-          Text("Die CPU rechnet höchstens zwei statt drei Bilder voraus. Lenken und Gas kommen früher auf den Bildschirm.")
+          Text("Low Latency")
+          Text("The CPU queues at most two frames ahead instead of three. Steering and throttle feel more responsive.")
         }
         .toggleStyle(.switch)
         .disabled(launch.backend != .dxmt || !launch.gamePack)
@@ -52,18 +52,18 @@ struct GameView: View {
         Picker(selection: $game.displayMode) {
           ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
         } label: {
-          Text("Anzeigemodus")
-          Text("Randlos füllt den ganzen Bildschirm. Vollbild kann den Game Mode von macOS auslösen.")
+          Text("Display Mode")
+          Text("Borderless fills the entire screen. Fullscreen can trigger macOS Game Mode.")
         }
       } header: {
-        Text("Bild")
+        Text("Display")
       } footer: {
         if !launch.gamePack {
-          Text("Hochskalierung und niedrige Latenz gehören zum Game Pack, das gerade aus ist.")
+          Text("Upscaling and low latency are part of the Game Pack, which is currently off.")
             .font(.caption)
             .foregroundStyle(.secondary)
         } else if launch.backend != .dxmt && launch.upscaler != .off {
-          Text("Die Hochskalierung über Metal gibt es nur mit DXMT.")
+          Text("Metal upscaling is only available with DXMT.")
             .font(.caption)
             .foregroundStyle(.secondary)
         }
@@ -73,8 +73,8 @@ struct GameView: View {
         Picker(selection: $game.quality) {
           ForEach(QualityLevel.allCases) { Text($0.title).tag($0) }
         } label: {
-          Text("Grafikstufe")
-          Text("BeamNGs eigene Voreinstellung für Modelle, Gelände, Texturen, Licht und Schatten.")
+          Text("Graphics Quality")
+          Text("BeamNG's built-in preset for models, terrain, textures, lighting, and shadows.")
         }
 
         LabeledContent {
@@ -86,44 +86,44 @@ struct GameView: View {
               .frame(width: 52, alignment: .trailing)
           }
         } label: {
-          Text("Grasdichte")
-          Text("Gras kostet auf offenen Karten viel Leistung.")
+          Text("Grass Density")
+          Text("Grass has a high performance cost on open maps.")
         }
       }
 
-      Section("Effekte") {
-        effectToggle("Umgebungsverdeckung (SSAO)", "Dunkelt Ecken und Kontaktstellen ab.", isOn: $game.ambientOcclusion)
-        effectToggle("Schatten im Bildraum", "Feine Kontaktschatten an Autos und Objekten.", isOn: $game.screenSpaceShadows)
-        effectToggle("Tiefenunschärfe", "Zeichnet entfernte Bereiche in Menüs und Kameras weich.", isOn: $game.depthOfField)
-        effectToggle("Bewegungsunschärfe", "Verwischt schnelle Bewegungen. Macht Ruckler schwerer zu sehen, das Bild aber unschärfer.", isOn: $game.motionBlur)
-        effectToggle("Rückspiegel", "Spiegel zeigen das Bild hinter dir. Kostet einen zweiten Renderdurchgang.", isOn: $game.mirrors)
-        effectToggle("Spiegelungen in Echtzeit", "Lack und Glas spiegeln die Umgebung live.", isOn: $game.reflections)
+      Section("Effects") {
+        effectToggle("Ambient Occlusion (SSAO)", "Darkens corners and contact points.", isOn: $game.ambientOcclusion)
+        effectToggle("Screen Space Shadows", "Fine contact shadows on cars and objects.", isOn: $game.screenSpaceShadows)
+        effectToggle("Depth of Field", "Blurs distant areas in menus and cameras.", isOn: $game.depthOfField)
+        effectToggle("Motion Blur", "Blurs fast movement. Hides stutter slightly, but softens the image.", isOn: $game.motionBlur)
+        effectToggle("Rearview Mirrors", "Mirrors show what's behind you. Costs a second render pass.", isOn: $game.mirrors)
+        effectToggle("Dynamic Reflections", "Paint and glass reflect the environment in real time.", isOn: $game.reflections)
       }
 
       Section {
         Toggle(isOn: $game.trafficOnLoad) {
-          Text("Verkehr beim Kartenstart")
-          Text("Sonst startest du Verkehr im Pausemenü.")
+          Text("Spawn Traffic on Map Load")
+          Text("Otherwise, you can spawn traffic from the pause menu.")
         }
         .toggleStyle(.switch)
 
         Stepper(value: $game.trafficCars, in: GameSettings.trafficRange) {
-          Text("KI-Autos")
-          Text("\(game.trafficCars) fahrende Autos. Jedes rechnet volle Physik auf der CPU.")
+          Text("AI Vehicles")
+          Text("\(game.trafficCars) driving cars. Each simulates full physics on the CPU.")
         }
 
         Stepper(value: $game.parkedCars, in: GameSettings.parkedRange) {
-          Text("Geparkte Autos")
-          Text(game.parkedCars == 0 ? "Keine" : "\(game.parkedCars) am Straßenrand")
+          Text("Parked Vehicles")
+          Text(game.parkedCars == 0 ? "None" : "\(game.parkedCars) along the roadside")
         }
       } header: {
-        Text("Verkehr")
+        Text("Traffic")
       }
 
-      Section("Steuerung") {
+      Section("Controls") {
         Toggle(isOn: $game.wasdSteering) {
-          Text("Mit WASD fahren")
-          Text("W Gas, S Bremse, A und D lenken. Die Pfeiltasten gehen weiter.")
+          Text("Drive with WASD")
+          Text("W throttle, S brake, A and D steer. Arrow keys still work.")
         }
         .toggleStyle(.switch)
       }
@@ -132,19 +132,19 @@ struct GameView: View {
         Picker(selection: $launch.backend) {
           ForEach(Backend.choices) { Text($0.title).tag($0) }
         } label: {
-          Text("Grafik-Backend")
+          Text("Graphics Backend")
           Text(launch.backend.caption)
         }
       } header: {
-        Text("Erweitert")
+        Text("Advanced")
       } footer: {
-        Text("BeamMac schreibt diese Werte bei jedem Start ins Spiel. Was du im Spielmenü an denselben Stellen änderst, gilt bis zum nächsten Start aus BeamMac.")
+        Text("BeamMacX writes these values to the game on every launch. Changes made to the same settings in-game only last until the next launch from BeamMacX.")
           .font(.caption)
           .foregroundStyle(.secondary)
       }
     }
     .formStyle(.grouped)
-    .navigationTitle("Spiel")
+    .navigationTitle("Game")
   }
 
   private var frameLimit: Binding<Int> {
@@ -169,6 +169,6 @@ struct GameView: View {
     let pixels = GameSettings.backingScale * scale
     let width = Int((Double(size.width) * pixels).rounded())
     let height = Int((Double(size.height) * pixels).rounded())
-    return "Die Welt rendert in \(width) × \(height). Weniger heißt mehr fps."
+    return "The world renders at \(width) × \(height). Lower means higher fps."
   }
 }

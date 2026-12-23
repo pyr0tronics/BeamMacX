@@ -8,80 +8,80 @@ struct MaintenanceView: View {
 
     Form {
       Section {
-        InstallRow(title: "Wine-Engine mit DXMT und D3DMetal", installed: model.engineInstalled)
+        InstallRow(title: "Wine Engine with DXMT and D3DMetal", installed: model.engineInstalled)
         InstallRow(title: "Steam (Windows)", installed: model.steamInstalled)
         InstallRow(title: "BeamNG.drive", installed: model.gameInstalled)
         if model.onboardingSkipped && !(model.isSetUp && model.gameInstalled) {
           LabeledContent {
-            Button("Einrichten …") { model.onboardingSkipped = false }
+            Button("Set Up…") { model.onboardingSkipped = false }
           } label: {
-            Text("Einrichtung fortsetzen")
-            Text("Führt durch die fehlenden Schritte bis zum ersten Start.")
+            Text("Continue Setup")
+            Text("Walks through the remaining steps until first launch.")
           }
         }
         LabeledContent {
-          Button("Setup ausführen") { Task { await model.runSetup() } }
+          Button("Run Setup") { Task { await model.runSetup() } }
             .disabled(busy)
         } label: {
-          Text("Setup erneut ausführen")
-          Text("Lädt fehlende Teile nach und setzt die Wine-Einstellungen neu. Steam wird dafür beendet.")
+          Text("Re-run Setup")
+          Text("Downloads missing components and resets Wine settings. Steam will be closed first.")
         }
       } header: {
         Text("Installation")
       }
 
-      Section("Speicher") {
+      Section("Storage") {
         LabeledContent {
           HStack(spacing: Theme.s3) {
             Text(ByteCountFormatter.string(fromByteCount: model.shaderCacheSize, countStyle: .file))
               .monospacedDigit()
               .foregroundStyle(.secondary)
-            Button("Leeren") { Task { await model.clearShaderCache() } }
+            Button("Clear") { Task { await model.clearShaderCache() } }
               .disabled(model.gameRunning || model.shaderCacheSize == 0)
-              .help(model.gameRunning ? "Erst BeamNG beenden" : "")
+              .help(model.gameRunning ? "Quit BeamNG first" : "")
           }
         } label: {
-          Text("Shader-Cache")
-          Text("Kompilierte Metal-Shader. Nach dem Leeren ruckelt das Spiel beim ersten Laden wieder kurz.")
+          Text("Shader Cache")
+          Text("Compiled Metal shaders. After clearing, the game will briefly stutter on first load.")
         }
         if let home = model.home {
-          LabeledContent("Daten") {
-            Button("Im Finder zeigen") { model.reveal(home.data) }
+          LabeledContent("Data") {
+            Button("Show in Finder") { model.reveal(home.data) }
           }
-          LabeledContent("Spielordner") {
-            Button("Im Finder zeigen") { model.reveal(home.gameDirectory) }
+          LabeledContent("Game Folder") {
+            Button("Show in Finder") { model.reveal(home.gameDirectory) }
               .disabled(!model.gameInstalled)
           }
         }
       }
 
-      Section("Werkzeuge") {
+      Section("Tools") {
         @Bindable var model = model
         Toggle(isOn: $model.prestartSteam) {
-          Text("Steam beim Öffnen vorstarten")
-          Text("Steam braucht unter Wine rund eine Minute bis zur Anmeldung. So ist es fertig, bevor du auf Fahren klickst.")
+          Text("Pre-launch Steam on Open")
+          Text("Steam takes about a minute to sign in under Wine. This way it's ready before you click Drive.")
         }
         .toggleStyle(.switch)
         LabeledContent {
-          Button("Aktualisieren") { Task { await model.updateSteam() } }
+          Button("Update") { Task { await model.updateSteam() } }
             .disabled(busy || model.transfer != nil)
         } label: {
-          Text("Steam aktualisieren")
-          Text("Steam sucht nur einmal pro Woche selbst nach Updates, weil die Suche unter Wine jeden Start um eine Minute verzögert.")
+          Text("Update Steam")
+          Text("Steam only checks for updates once a week, since the update check delays every launch under Wine by a minute.")
         }
         LabeledContent {
-          Button("Öffnen") { Task { await model.openWineConfiguration() } }
+          Button("Open") { Task { await model.openWineConfiguration() } }
             .disabled(busy)
         } label: {
-          Text("Wine-Konfiguration")
-          Text("winecfg für den BeamMac-Prefix, etwa für Audio oder die Windows-Version.")
+          Text("Wine Configuration")
+          Text("winecfg for the BeamMacX prefix, e.g. for audio or Windows version.")
         }
         LabeledContent {
-          Button("Beenden") { Task { await model.stopAll() } }
+          Button("Quit") { Task { await model.stopAll() } }
             .disabled(!model.steamRunning || busy)
         } label: {
-          Text("Alles beenden")
-          Text("Beendet BeamNG, Steam und den wineserver.")
+          Text("Quit Everything")
+          Text("Stops BeamNG, Steam, and wineserver.")
         }
       }
 
@@ -90,25 +90,25 @@ struct MaintenanceView: View {
           .frame(height: 220)
       } header: {
         HStack {
-          Text("Protokoll")
+          Text("Log")
           Spacer()
           if let home = model.home {
-            Button("Steam-Log") { model.reveal(home.logs.appending(path: "steam.log")) }
+            Button("Steam Log") { model.reveal(home.logs.appending(path: "steam.log")) }
               .buttonStyle(.link)
           }
-          Button("Leeren") { model.runner.clear() }
+          Button("Clear") { model.runner.clear() }
             .buttonStyle(.link)
             .disabled(model.runner.lines.isEmpty)
         }
       }
 
       if let home = model.home {
-        Section("Speicherort") {
+        Section("Location") {
           LabeledContent {
-            Button("Ändern …") { model.chooseDataRoot() }
+            Button("Change…") { model.chooseDataRoot() }
               .disabled(model.steamRunning)
           } label: {
-            Text("Wine, Steam und BeamNG")
+            Text("Wine, Steam, and BeamNG")
             Text(home.root.path)
               .font(.caption.monospaced())
               .textSelection(.enabled)
@@ -117,7 +117,7 @@ struct MaintenanceView: View {
       }
     }
     .formStyle(.grouped)
-    .navigationTitle("Wartung")
+    .navigationTitle("Maintenance")
   }
 }
 
@@ -127,7 +127,7 @@ private struct InstallRow: View {
 
   var body: some View {
     LabeledContent(title) {
-      Label(installed ? "Installiert" : "Fehlt",
+      Label(installed ? "Installed" : "Missing",
             systemImage: installed ? "checkmark.circle.fill" : "xmark.circle.fill")
         .foregroundStyle(installed ? .green : .secondary)
         .symbolRenderingMode(.hierarchical)
@@ -143,7 +143,7 @@ private struct LogView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: 1) {
           if lines.isEmpty {
-            Text("Noch keine Ausgabe.")
+            Text("No output yet.")
               .foregroundStyle(.secondary)
           }
           ForEach(Array(lines.enumerated()), id: \.offset) { index, line in

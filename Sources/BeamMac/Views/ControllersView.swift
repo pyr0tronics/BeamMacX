@@ -9,11 +9,11 @@ struct ControllersView: View {
     Group {
       if monitor.controllers.isEmpty {
         ContentUnavailableView {
-          Label("Kein Controller verbunden", systemImage: "gamecontroller")
+          Label("No Controller Connected", systemImage: "gamecontroller")
         } description: {
-          Text("PS4-Controller koppeln: PS- und Share-Taste gedrückt halten, bis die Leiste schnell blinkt. Dann in den Bluetooth-Einstellungen auf „Verbinden“ klicken.")
+          Text("Pair a PS4 controller: Hold the PS and Share buttons until the light bar flashes rapidly. Then click \"Connect\" in Bluetooth Settings.")
         } actions: {
-          Button("Bluetooth-Einstellungen öffnen") {
+          Button("Open Bluetooth Settings") {
             if let url = URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings") {
               NSWorkspace.shared.open(url)
             }
@@ -30,7 +30,7 @@ struct ControllersView: View {
           } header: {
             Text("Test")
           } footer: {
-            Text("BeamNG erkennt den Controller selbst. Belegung und Empfindlichkeit stellst du im Spiel unter Optionen > Bedienelemente ein. Steht der Mac im Game Mode, fragt macOS Bluetooth-Controller doppelt so oft ab.")
+            Text("BeamNG detects the controller automatically. Adjust bindings and sensitivity in-game under Options > Controls. When your Mac is in Game Mode, macOS polls Bluetooth controllers twice as often.")
               .font(.caption)
               .foregroundStyle(.secondary)
           }
@@ -38,7 +38,7 @@ struct ControllersView: View {
         .formStyle(.grouped)
       }
     }
-    .navigationTitle("Controller")
+    .navigationTitle("Controllers")
   }
 }
 
@@ -70,11 +70,11 @@ private struct ControllerRow: View {
 
     if controller.hasLight {
       LabeledContent {
-        ColorPicker("Lichtleiste", selection: $monitor.lightColor, supportsOpacity: false)
+        ColorPicker("Light Bar", selection: $monitor.lightColor, supportsOpacity: false)
           .labelsHidden()
       } label: {
-        Text("Lichtleiste")
-        Text("BeamMac setzt die Farbe bei jedem Verbinden.")
+        Text("Light Bar")
+        Text("BeamMacX sets the color each time you connect.")
       }
     }
   }
@@ -95,12 +95,12 @@ private struct InputTest: View {
 
   var body: some View {
     HStack(spacing: Theme.s5) {
-      StickView(title: "Links", position: input.leftStick)
-      StickView(title: "Rechts", position: input.rightStick)
+      StickView(title: "Left", position: input.leftStick)
+      StickView(title: "Right", position: input.rightStick)
       TriggerView(title: "L2", value: input.leftTrigger)
       TriggerView(title: "R2", value: input.rightTrigger)
       VStack(alignment: .leading, spacing: Theme.s1) {
-        Text("Tasten")
+        Text("Buttons")
           .font(.caption)
           .foregroundStyle(.secondary)
         Text(input.pressed.isEmpty ? "–" : input.pressed.joined(separator: " "))
